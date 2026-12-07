@@ -4,5 +4,4 @@ __pycache__/
 media/
 staticfiles/
 .pytest_cache/
-celerybeat-schedule*
 .env
