@@ -1,0 +1,58 @@
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: core.settings.prod
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+    ALLOWED_HOSTS: localhost,127.0.0.1,10.0.2.2,192.168.56.1,192.168.20.13
+    CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:8080
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    <<: *backend
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             exec gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    ports: ["8000:8000"]
+    volumes: [media:/app/media]
+
+  # Sustituto local de pg_cron (en Supabase se programa con la extensión pg_cron):
+  # expira intentos vencidos cada 60 s y cierra exámenes vencidos cada 5 min.
+  tareas:
+    image: postgres:16
+    env_file: .env
+    depends_on: [backend]
+    environment:
+      PGOPTIONS: "-c search_path=examenes_app"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        export PGPASSWORD="$$POSTGRES_PASSWORD"
+        n=0
+        while true; do
+          psql -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -qc "CALL sp_expirar_intentos_vencidos(NULL)"
+          if [ $$((n % 5)) -eq 0 ]; then
+            psql -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -qc "CALL sp_cerrar_examenes_vencidos(NULL)"
+          fi
+          n=$$((n+1)); sleep 60
+        done
+
+volumes:
+  pgdata:
+  media:
