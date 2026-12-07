@@ -5,4 +5,4 @@ __pycache__/
 node_modules/
 media/
 .pytest_cache/
-staticfiles/
+staticfiles/*.backup
