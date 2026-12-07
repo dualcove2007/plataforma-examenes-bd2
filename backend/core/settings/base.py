@@ -133,7 +133,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
 }
 
-CORS_ALLOWED_ORIGINS = ["http://localhost:4200"]
+CORS_ALLOWED_ORIGINS = []
 
 # --- Reportes ---
 NOTA_APROBATORIA = 3.0

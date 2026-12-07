@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:flutter/foundation.dart';
 import '../config.dart';
 
 /// Una página de resultados del backend (paginación de DRF).
@@ -62,7 +62,8 @@ class ApiService {
             }),
           )
           .timeout(const Duration(seconds: 15));
-    } catch (_) {
+    } catch (e) {
+      debugPrint('LOGIN ERROR -> url=$baseUrl/auth/login/ error=$e');
       throw Exception('No se pudo conectar con el servidor.');
     }
     if (r.statusCode == 400 || r.statusCode == 401) {

@@ -192,13 +192,17 @@ class _InicioPageState extends State<InicioPage> {
         const SizedBox(height: 16),
 
         // Números clave
-        GridView.count(
-          crossAxisCount: 2,
+        GridView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.3,
+          // Altura fija: la tarjeta no crece con el ancho de la pantalla.
+          // 2 columnas en celular; más columnas en pantallas anchas.
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 220,
+            mainAxisExtent: 128,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+          ),
           children: [
             _Stat(
               Icons.rocket_launch_rounded,
