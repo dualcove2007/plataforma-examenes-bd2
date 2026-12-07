@@ -1,4 +1,4 @@
-"""Carga los bloques SQL del proyecto (esquema, funciones/procedimientos, triggers).
+"""Carga los bloques SQL del proyecto (esquema, funciones/procedimientos, triggers, índices).
 
 Se usa desde la primera migración para que `migrate` (y la base de pruebas) creen
 el esquema examenes_app desde cero. Si el esquema ya existe (base cargada a mano con
@@ -8,7 +8,12 @@ import re
 from pathlib import Path
 
 SQL_DIR = Path(__file__).resolve().parent.parent / "sql"
-ARCHIVOS = ["01_esquema.sql", "02_funciones_procedimientos.sql", "03_triggers.sql"]
+ARCHIVOS = [
+    "01_esquema.sql",
+    "02_funciones_procedimientos.sql",
+    "03_triggers.sql",
+    "04_indices.sql",
+]
 
 
 def _limpiar(sql):

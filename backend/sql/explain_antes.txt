@@ -1,0 +1,234 @@
+SET
+SET
+--- Q1: exámenes asignados a un estudiante (pantalla "Mis exámenes")
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=637.03..637.08 rows=20 width=47) (actual time=1.851..1.855 rows=16 loops=1)
+   Sort Key: a.asex_fecha_asignacion DESC
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=382
+   InitPlan 1 (returns $0)
+     ->  Index Scan using usuario_usua_email_key on usuario  (cost=0.28..8.29 rows=1 width=8) (actual time=0.031..0.032 rows=1 loops=1)
+           Index Cond: ((usua_email)::text = 'est00500@carga.test'::text)
+           Buffers: shared hit=3
+   ->  Hash Join  (cost=4.25..628.30 rows=20 width=47) (actual time=0.449..1.784 rows=16 loops=1)
+         Hash Cond: (a.asex_exam_id = e.exam_id)
+         Buffers: shared hit=379
+         ->  Seq Scan on asignacion_examen a  (cost=0.00..624.00 rows=20 width=34) (actual time=0.372..1.699 rows=16 loops=1)
+               Filter: (asex_usua_id = $0)
+               Rows Removed by Filter: 19984
+               Buffers: shared hit=377
+         ->  Hash  (cost=3.00..3.00 rows=100 width=29) (actual time=0.043..0.043 rows=100 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 15kB
+               Buffers: shared hit=2
+               ->  Seq Scan on examen e  (cost=0.00..3.00 rows=100 width=29) (actual time=0.004..0.015 rows=100 loops=1)
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=268
+ Planning Time: 0.962 ms
+ Execution Time: 1.933 ms
+(24 rows)
+
+--- Q2: notificaciones no leídas de un usuario (campana)
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=586.30..586.31 rows=1 width=8) (actual time=3.074..3.075 rows=1 loops=1)
+   Buffers: shared hit=331
+   InitPlan 1 (returns $0)
+     ->  Index Scan using usuario_usua_email_key on usuario  (cost=0.28..8.29 rows=1 width=8) (actual time=0.015..0.016 rows=1 loops=1)
+           Index Cond: ((usua_email)::text = 'est00500@carga.test'::text)
+           Buffers: shared hit=3
+   ->  Seq Scan on notificacion  (cost=0.00..578.00 rows=4 width=0) (actual time=2.723..3.069 rows=1 loops=1)
+         Filter: ((NOT noti_leida) AND (noti_usua_id = $0))
+         Rows Removed by Filter: 19999
+         Buffers: shared hit=331
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.287 ms
+ Execution Time: 3.100 ms
+(14 rows)
+
+--- Q3: intentos en progreso con el tiempo vencido (lo que usa sp_expirar_intentos_vencidos)
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using uq_intento_en_progreso on intento  (cost=0.14..15.42 rows=114 width=8) (actual time=0.017..0.314 rows=114 loops=1)
+   Filter: (inte_fecha_limite < now())
+   Buffers: shared hit=89
+ Planning:
+   Buffers: shared hit=55
+ Planning Time: 0.209 ms
+ Execution Time: 0.328 ms
+(7 rows)
+
+--- Q4: estadística de una pregunta (aciertos por pregunta)
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=11903.75..11903.76 rows=1 width=40) (actual time=41.818..41.821 rows=1 loops=1)
+   Buffers: shared hit=3790 read=1648
+   InitPlan 1 (returns $0)
+     ->  Index Scan using respuesta_intento_pkey on respuesta_intento respuesta_intento_1  (cost=0.42..8.44 rows=1 width=8) (actual time=0.081..0.083 rows=1 loops=1)
+           Index Cond: (rein_id = 1000)
+           Buffers: shared hit=7
+   ->  Seq Scan on respuesta_intento  (cost=0.00..11888.75 rows=874 width=1) (actual time=0.101..41.707 rows=761 loops=1)
+         Filter: (rein_preg_id = $0)
+         Rows Removed by Filter: 515859
+         Buffers: shared hit=3790 read=1648
+ Planning:
+   Buffers: shared hit=57
+ Planning Time: 0.278 ms
+ Execution Time: 41.853 ms
+(14 rows)
+
+--- Q5: cuántas veces se eligió una opción
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=10044.80..10044.81 rows=1 width=8) (actual time=41.589..41.592 rows=1 loops=1)
+   Buffers: shared hit=3392
+   InitPlan 1 (returns $0)
+     ->  Index Scan using respuesta_opcion_pkey on respuesta_opcion respuesta_opcion_1  (cost=0.42..8.44 rows=1 width=8) (actual time=0.031..0.032 rows=1 loops=1)
+           Index Cond: (reop_id = 1000)
+           Buffers: shared hit=4
+   ->  Seq Scan on respuesta_opcion  (cost=0.00..10035.24 rows=450 width=0) (actual time=0.047..41.578 rows=86 loops=1)
+         Filter: (reop_opre_id = $0)
+         Rows Removed by Filter: 531693
+         Buffers: shared hit=3392
+ Planning:
+   Buffers: shared hit=40
+ Planning Time: 0.255 ms
+ Execution Time: 41.620 ms
+(14 rows)
+
+--- Q6: auditoría reciente por entidad (pantalla de auditoría)
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=10350.87..10350.99 rows=50 width=31) (actual time=44.237..44.251 rows=50 loops=1)
+   Buffers: shared hit=4274
+   ->  Sort  (cost=10350.87..10356.65 rows=2314 width=31) (actual time=44.234..44.242 rows=50 loops=1)
+         Sort Key: audi_fecha DESC
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=4274
+         ->  Seq Scan on auditoria  (cost=0.00..10274.00 rows=2314 width=31) (actual time=0.014..43.622 rows=2372 loops=1)
+               Filter: (((audi_entidad)::text = 'Examen'::text) AND (audi_fecha >= (now() - '7 days'::interval)))
+               Rows Removed by Filter: 297628
+               Buffers: shared hit=4274
+ Planning:
+   Buffers: shared hit=36
+ Planning Time: 0.385 ms
+ Execution Time: 44.275 ms
+(14 rows)
+
+--- Q7: auditoría de un usuario
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8040.28..8040.33 rows=20 width=23) (actual time=23.627..23.635 rows=20 loops=1)
+   Buffers: shared hit=4277
+   InitPlan 1 (returns $0)
+     ->  Index Scan using usuario_usua_email_key on usuario  (cost=0.28..8.29 rows=1 width=8) (actual time=0.015..0.017 rows=1 loops=1)
+           Index Cond: ((usua_email)::text = 'est00500@carga.test'::text)
+           Buffers: shared hit=3
+   ->  Sort  (cost=8031.98..8032.73 rows=300 width=23) (actual time=23.625..23.628 rows=20 loops=1)
+         Sort Key: auditoria.audi_fecha DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=4277
+         ->  Seq Scan on auditoria  (cost=0.00..8024.00 rows=300 width=23) (actual time=0.064..23.435 rows=315 loops=1)
+               Filter: (audi_usua_id = $0)
+               Rows Removed by Filter: 299685
+               Buffers: shared hit=4277
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.227 ms
+ Execution Time: 23.665 ms
+(18 rows)
+
+--- Q8: resultados pendientes de revisión de los exámenes de un docente
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=1346.33..1986.77 rows=376 width=37) (actual time=8.122..14.427 rows=340 loops=1)
+   Hash Cond: (i.inte_asex_id = a.asex_id)
+   Buffers: shared hit=985
+   InitPlan 1 (returns $0)
+     ->  Index Scan using usuario_usua_email_key on usuario  (cost=0.28..8.29 rows=1 width=8) (actual time=0.031..0.032 rows=1 loops=1)
+           Index Cond: ((usua_email)::text = 'docente03@carga.test'::text)
+           Buffers: shared hit=3
+   ->  Hash Join  (cost=680.94..1303.50 rows=3764 width=24) (actual time=3.641..9.454 rows=3764 loops=1)
+         Hash Cond: (i.inte_id = r.reex_inte_id)
+         Buffers: shared hit=606
+         ->  Seq Scan on intento i  (cost=0.00..554.45 rows=25945 width=24) (actual time=0.006..2.076 rows=25945 loops=1)
+               Buffers: shared hit=295
+         ->  Hash  (cost=633.89..633.89 rows=3764 width=16) (actual time=3.593..3.594 rows=3764 loops=1)
+               Buckets: 4096  Batches: 1  Memory Usage: 209kB
+               Buffers: shared hit=311
+               ->  Seq Scan on resultado_examen r  (cost=0.00..633.89 rows=3764 width=16) (actual time=0.007..2.850 rows=3764 loops=1)
+                     Filter: ((reex_estado_revision)::text = 'pendiente'::text)
+                     Rows Removed by Filter: 22067
+                     Buffers: shared hit=311
+   ->  Hash  (cost=632.10..632.10 rows=2000 width=29) (actual time=4.326..4.328 rows=2000 loops=1)
+         Buckets: 2048  Batches: 1  Memory Usage: 136kB
+         Buffers: shared hit=379
+         ->  Hash Join  (cost=3.38..632.10 rows=2000 width=29) (actual time=0.318..3.903 rows=2000 loops=1)
+               Hash Cond: (a.asex_exam_id = e.exam_id)
+               Buffers: shared hit=379
+               ->  Seq Scan on asignacion_examen a  (cost=0.00..574.00 rows=20000 width=16) (actual time=0.091..1.607 rows=20000 loops=1)
+                     Buffers: shared hit=374
+               ->  Hash  (cost=3.25..3.25 rows=10 width=29) (actual time=0.074..0.075 rows=10 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=5
+                     ->  Seq Scan on examen e  (cost=0.00..3.25 rows=10 width=29) (actual time=0.044..0.059 rows=10 loops=1)
+                           Filter: (exam_usua_id = $0)
+                           Rows Removed by Filter: 90
+                           Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=85
+ Planning Time: 1.033 ms
+ Execution Time: 14.509 ms
+(38 rows)
+
+--- Q9: eventos anti-trampa de un intento
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on evento_intento  (cost=503.80..1007.59 rows=3 width=40) (actual time=4.384..5.856 rows=5 loops=1)
+   Filter: (evin_inte_id = $0)
+   Rows Removed by Filter: 23338
+   Buffers: shared hit=424
+   InitPlan 1 (returns $0)
+     ->  Aggregate  (cost=503.79..503.80 rows=1 width=8) (actual time=4.370..4.371 rows=1 loops=1)
+           Buffers: shared hit=212
+           ->  Seq Scan on evento_intento evento_intento_1  (cost=0.00..445.43 rows=23343 width=8) (actual time=0.002..2.302 rows=23343 loops=1)
+                 Buffers: shared hit=212
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.322 ms
+ Execution Time: 5.890 ms
+(13 rows)
+
+--- Q10: opciones de las preguntas de un examen (calificación)
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=5.18..44.45 rows=64 width=17) (actual time=0.084..0.406 rows=56 loops=1)
+   Hash Cond: (o.opre_preg_id = ep.expr_preg_id)
+   Buffers: shared hit=20
+   InitPlan 2 (returns $1)
+     ->  Result  (cost=0.29..0.30 rows=1 width=8) (actual time=0.012..0.012 rows=1 loops=1)
+           Buffers: shared hit=2
+           InitPlan 1 (returns $0)
+             ->  Limit  (cost=0.14..0.29 rows=1 width=8) (actual time=0.010..0.011 rows=1 loops=1)
+                   Buffers: shared hit=2
+                   ->  Index Only Scan using examen_pkey on examen  (cost=0.14..14.89 rows=100 width=8) (actual time=0.009..0.009 rows=1 loops=1)
+                         Index Cond: (exam_id IS NOT NULL)
+                         Heap Fetches: 1
+                         Buffers: shared hit=2
+   ->  Seq Scan on opcion_respuesta o  (cost=0.00..34.20 rows=1920 width=17) (actual time=0.008..0.157 rows=1920 loops=1)
+         Buffers: shared hit=15
+   ->  Hash  (cost=4.63..4.63 rows=20 width=8) (actual time=0.050..0.050 rows=20 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=5
+         ->  Index Only Scan using uq_examen_pregunta on examen_pregunta ep  (cost=0.28..4.63 rows=20 width=8) (actual time=0.038..0.040 rows=20 loops=1)
+               Index Cond: (expr_exam_id = $1)
+               Heap Fetches: 0
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=68
+ Planning Time: 0.482 ms
+ Execution Time: 0.434 ms
+(26 rows)
+
