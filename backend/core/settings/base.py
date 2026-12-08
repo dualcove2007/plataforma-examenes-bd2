@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -5,7 +6,8 @@ import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 env = environ.Env()
-environ.Env.read_env(BASE_DIR.parent / ".env")
+# DOTENV_PATH permite cambiar de base sin tocar archivos (p. ej. .env.supabase).
+environ.Env.read_env(os.environ.get("DOTENV_PATH") or BASE_DIR.parent / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG", default=False)
@@ -74,8 +76,11 @@ DATABASES = {
         "HOST": env("POSTGRES_HOST", default="localhost"),
         "PORT": env("POSTGRES_PORT", default="5432"),
         # Las tablas del proyecto viven en el esquema examenes_app; las propias de
-        # Django (auth, sessions, admin...) se crean en public (primero en la ruta).
-        "OPTIONS": {"options": "-c search_path=public,examenes_app"},
+        # Django (auth, sessions, admin...) se crean en public. El search_path se fija
+        # al conectar (apps/audit/apps.py), no como parámetro de arranque: el pooler de
+        # Supabase ignora ese parámetro.
+        # Supabase exige SSL: POSTGRES_SSLMODE=require (en local queda "prefer").
+        "OPTIONS": {"sslmode": env("POSTGRES_SSLMODE", default="prefer")},
         # Con el pooler de Supabase en modo transacción (6543) poner True.
         "DISABLE_SERVER_SIDE_CURSORS": env.bool("DISABLE_SERVER_SIDE_CURSORS", default=False),
     }

@@ -6,3 +6,4 @@ node_modules/
 media/
 .pytest_cache/
 staticfiles/*.backup
+.env.supabase
