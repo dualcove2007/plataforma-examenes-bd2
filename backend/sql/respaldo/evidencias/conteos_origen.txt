@@ -1,0 +1,57 @@
+== Objetos del esquema examenes_app ==
+           objeto           | total 
+----------------------------+-------
+ funciones y procedimientos |    54
+ indices                    |    80
+ llaves foraneas            |    31
+ restricciones CHECK        |    52
+ tablas                     |    43
+ triggers                   |    64
+
+== Filas por tabla ==
+         tabla         | filas 
+-----------------------+-------
+ archivo_adjunto       |     0
+ asignacion_examen     |     0
+ aud_archivo_adjunto   |     0
+ aud_asignacion_examen |     0
+ aud_banco_pregunta    |     3
+ aud_evento_intento    |     0
+ aud_examen            |     0
+ aud_examen_pregunta   |     0
+ aud_intento           |     0
+ aud_materia           |     3
+ aud_notificacion      |     0
+ aud_opcion_respuesta  |    54
+ aud_permiso           |     0
+ aud_pregunta          |    18
+ aud_refresh_token     |     5
+ aud_respuesta_intento |     0
+ aud_respuesta_opcion  |     0
+ aud_resultado_examen  |     0
+ aud_rol               |     0
+ aud_rol_permiso       |     0
+ aud_usuario           |    16
+ aud_usuario_rol       |    17
+ auditoria             |    43
+ banco_pregunta        |     3
+ evento_intento        |     0
+ examen                |     0
+ examen_pregunta       |     0
+ historial_cambio      |     0
+ historial_estado      |     0
+ intento               |     0
+ materia               |     3
+ notificacion          |     0
+ opcion_respuesta      |    54
+ permiso               |    13
+ pregunta              |    18
+ refresh_token         |     3
+ respuesta_intento     |     0
+ respuesta_opcion      |     0
+ resultado_examen      |     0
+ rol                   |     3
+ rol_permiso           |    15
+ usuario               |    16
+ usuario_rol           |    17
+

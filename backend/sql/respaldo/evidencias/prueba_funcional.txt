@@ -1,0 +1,2 @@
+fn_nota_final(8,10) = 4
+fn_aprobado(3.0) = true

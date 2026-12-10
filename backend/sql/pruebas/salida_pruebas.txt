@@ -1,0 +1,482 @@
+Null display is "(null)".
+Border style is 1.
+SET search_path TO examenes_app;
+SET
+SET client_min_messages TO warning;
+SET
+SELECT count(*) = 0 AS libre FROM materia WHERE mate_nombre = 'Evidencias BD2' 
+SELECT clock_timestamp() AS t0 
+SELECT usua_id AS docente FROM usuario WHERE usua_email = 'docente@demo.com' 
+SELECT usua_id AS est1 FROM usuario WHERE usua_email = 'estudiante@demo.com' 
+SELECT usua_id AS est2 FROM usuario WHERE usua_email = 'laura.martinez@demo.com' 
+CREATE FUNCTION pg_temp.probar(p_sql text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+    RAISE EXCEPTION USING ERRCODE = 'XX999', MESSAGE = 'ok';
+  EXCEPTION
+    WHEN SQLSTATE 'XX999' THEN RETURN 'ACEPTADO (revertido)';
+    WHEN OTHERS THEN RETURN 'RECHAZADO [' || SQLSTATE || '] ' || left(SQLERRM, 95);
+  END;
+END $$;
+CREATE FUNCTION
+
+########## 1. RESTRICCIONES DE INTEGRIDAD (todas deben ser RECHAZADAS) ##########
+SELECT t.caso, pg_temp.probar(t.sentencia) AS resultado FROM (VALUES
+ ('CHECK: email sin @',
+  $q$INSERT INTO usuario (usua_nombre, usua_email, usua_password, usua_rol_id) VALUES ('Prueba','sin-arroba','x',(SELECT min(rol_id) FROM rol))$q$),
+ ('UNIQUE: email repetido',
+  $q$INSERT INTO usuario (usua_nombre, usua_email, usua_password, usua_rol_id) VALUES ('Dup','docente@demo.com','x',(SELECT min(rol_id) FROM rol))$q$),
+ ('UNIQUE: rol repetido',
+  $q$INSERT INTO rol (rol_nombre) VALUES ('Docente')$q$),
+ ('CHECK: pregunta con puntaje 0',
+  $q$INSERT INTO pregunta (preg_bapr_id, preg_enunciado, preg_tipo, preg_puntaje) VALUES ((SELECT min(bapr_id) FROM banco_pregunta),'x','abierta',0)$q$),
+ ('CHECK: tipo de pregunta inválido',
+  $q$INSERT INTO pregunta (preg_bapr_id, preg_enunciado, preg_tipo) VALUES ((SELECT min(bapr_id) FROM banco_pregunta),'x','ensayo')$q$),
+ ('CHECK: examen con fecha fin < inicio',
+  $q$INSERT INTO examen (exam_usua_id, exam_mate_id, exam_titulo, exam_fecha_inicio, exam_fecha_fin, exam_duracion_minutos) VALUES ((SELECT usua_id FROM usuario WHERE usua_email='docente@demo.com'),(SELECT min(mate_id) FROM materia),'X', now(), now() - interval '1 day', 30)$q$),
+ ('CHECK: examen con estado inválido',
+  $q$INSERT INTO examen (exam_usua_id, exam_mate_id, exam_titulo, exam_fecha_inicio, exam_fecha_fin, exam_duracion_minutos, exam_estado) VALUES ((SELECT usua_id FROM usuario WHERE usua_email='docente@demo.com'),(SELECT min(mate_id) FROM materia),'X', now(), now() + interval '1 day', 30,'xyz')$q$),
+ ('FK: asignar a un examen inexistente',
+  $q$INSERT INTO asignacion_examen (asex_exam_id, asex_usua_id) VALUES (999999999,(SELECT usua_id FROM usuario WHERE usua_email='estudiante@demo.com'))$q$),
+ ('CHECK: adjunto sin pregunta ni examen',
+  $q$INSERT INTO archivo_adjunto (arad_subido_por_id, arad_archivo, arad_nombre_original, arad_tipo_mime, arad_tamano) VALUES ((SELECT usua_id FROM usuario WHERE usua_email='docente@demo.com'),'a','a','application/pdf',1)$q$),
+ ('FK RESTRICT: borrar materia con bancos',
+  $q$DELETE FROM materia WHERE mate_id = (SELECT bapr_mate_id FROM banco_pregunta LIMIT 1)$q$)
+) AS t(caso, sentencia);
+                  caso                  |                                                     resultado                                                     
+----------------------------------------+-------------------------------------------------------------------------------------------------------------------
+ CHECK: email sin @                     | RECHAZADO [23514] new row for relation "usuario" violates check constraint "ck_usuario_email"
+ UNIQUE: email repetido                 | RECHAZADO [23505] duplicate key value violates unique constraint "usuario_usua_email_key"
+ UNIQUE: rol repetido                   | RECHAZADO [23505] duplicate key value violates unique constraint "rol_rol_nombre_key"
+ CHECK: pregunta con puntaje 0          | RECHAZADO [23514] new row for relation "pregunta" violates check constraint "ck_pregunta_puntaje"
+ CHECK: tipo de pregunta inválido       | RECHAZADO [23514] new row for relation "pregunta" violates check constraint "ck_pregunta_tipo"
+ CHECK: examen con fecha fin < inicio   | RECHAZADO [23514] new row for relation "examen" violates check constraint "ck_examen_fechas"
+ CHECK: examen con estado inválido      | RECHAZADO [23514] new row for relation "examen" violates check constraint "ck_examen_estado"
+ FK: asignar a un examen inexistente    | RECHAZADO [23503] insert or update on table "asignacion_examen" violates foreign key constraint "asignacion_exame
+ CHECK: adjunto sin pregunta ni examen  | RECHAZADO [23514] new row for relation "archivo_adjunto" violates check constraint "ck_adjunto_destino"
+ FK RESTRICT: borrar materia con bancos | RECHAZADO [23503] update or delete on table "materia" violates foreign key constraint "banco_pregunta_bapr_mate_i
+(10 rows)
+
+
+########## 2. FUNCIONES ##########
+SELECT * FROM (VALUES
+ (1, 'fn_nota_final(11, 20)  -> 2.75 redondea a 2.8',  fn_nota_final(11, 20)::text),
+ (2, 'fn_nota_final(5, 0)    -> examen sin puntaje = 0', fn_nota_final(5, 0)::text),
+ (3, 'fn_aprobado(2.9)',  fn_aprobado(2.9)::text),
+ (4, 'fn_aprobado(3.0)',  fn_aprobado(3.0)::text),
+ (5, 'fn_fraccion_puntaje(unica, {7}, {7})',                 fn_fraccion_puntaje('opcion_unica',    ARRAY[7]::bigint[],   ARRAY[7]::bigint[])::text),
+ (6, 'fn_fraccion_puntaje(multiple, {1,2}, {1,2})',          fn_fraccion_puntaje('opcion_multiple', ARRAY[1,2]::bigint[], ARRAY[1,2]::bigint[])::text),
+ (7, 'fn_fraccion_puntaje(multiple, {1,2}, {1})  -> parcial', fn_fraccion_puntaje('opcion_multiple', ARRAY[1,2]::bigint[], ARRAY[1]::bigint[])::text),
+ (8, 'fn_fraccion_puntaje(multiple, {1,2}, {1,3}) -> aciertos-errores', fn_fraccion_puntaje('opcion_multiple', ARRAY[1,2]::bigint[], ARRAY[1,3]::bigint[])::text)
+) AS f(n, llamada, resultado) ORDER BY n;
+ n |                             llamada                             | resultado 
+---+-----------------------------------------------------------------+-----------
+ 1 | fn_nota_final(11, 20)  -> 2.75 redondea a 2.8                   | 2.8
+ 2 | fn_nota_final(5, 0)    -> examen sin puntaje = 0                | 0
+ 3 | fn_aprobado(2.9)                                                | false
+ 4 | fn_aprobado(3.0)                                                | true
+ 5 | fn_fraccion_puntaje(unica, {7}, {7})                            | 1
+ 6 | fn_fraccion_puntaje(multiple, {1,2}, {1,2})                     | 1
+ 7 | fn_fraccion_puntaje(multiple, {1,2}, {1})  -> parcial           | 0.5
+ 8 | fn_fraccion_puntaje(multiple, {1,2}, {1,3}) -> aciertos-errores | 0
+(8 rows)
+
+
+########## 3. PREPARACIÓN (el docente crea materia, banco, 4 preguntas y un examen) ##########
+SELECT set_config('app.usuario', 'docente@demo.com', false), set_config('app.usuario_id', '2', false), set_config('app.ip', '10.0.0.5', false);
+    set_config    | set_config | set_config 
+------------------+------------+------------
+ docente@demo.com | 2          | 10.0.0.5
+(1 row)
+
+INSERT INTO materia (mate_nombre, mate_descripcion) VALUES ('Evidencias BD2', 'Datos de prueba de funcionamiento') RETURNING mate_id AS mate 
+INSERT 0 1
+INSERT INTO banco_pregunta (bapr_mate_id, bapr_usua_id, bapr_titulo) VALUES (4, 2, 'Banco de evidencias') RETURNING bapr_id AS banco 
+INSERT 0 1
+INSERT INTO pregunta (preg_bapr_id, preg_enunciado, preg_tipo, preg_puntaje) VALUES (4, '¿Qué identifica de forma única cada fila de una tabla?', 'opcion_unica', 1) RETURNING preg_id AS p1 
+INSERT 0 1
+INSERT INTO pregunta (preg_bapr_id, preg_enunciado, preg_tipo, preg_puntaje) VALUES (4, '¿Cuáles son propiedades ACID?', 'opcion_multiple', 2) RETURNING preg_id AS p2 
+INSERT 0 1
+INSERT INTO pregunta (preg_bapr_id, preg_enunciado, preg_tipo, preg_puntaje) VALUES (4, 'ROLLBACK deshace los cambios de la transacción actual.', 'verdadero_falso', 1) RETURNING preg_id AS p3 
+INSERT 0 1
+INSERT INTO pregunta (preg_bapr_id, preg_enunciado, preg_tipo, preg_puntaje) VALUES (4, 'Explique para qué sirve un índice.', 'abierta', 2) RETURNING preg_id AS p4 
+INSERT 0 1
+INSERT INTO opcion_respuesta (opre_preg_id, opre_texto, opre_es_correcta) VALUES
+  (21, 'La llave primaria', true), (21, 'Una vista', false), (21, 'Un trigger', false),
+  (22, 'Atomicidad', true), (22, 'Aislamiento', true), (22, 'Redundancia', false), (22, 'Fragmentación', false),
+  (23, 'Verdadero', true), (23, 'Falso', false);
+INSERT 0 9
+SELECT opre_id AS p1_ok FROM opcion_respuesta WHERE opre_preg_id = 21 AND opre_es_correcta 
+SELECT opre_id AS p2_c1 FROM opcion_respuesta WHERE opre_preg_id = 22 AND opre_es_correcta ORDER BY opre_id LIMIT 1 
+SELECT opre_id AS p3_ok FROM opcion_respuesta WHERE opre_preg_id = 23 AND opre_es_correcta 
+SELECT opre_id AS p3_mal FROM opcion_respuesta WHERE opre_preg_id = 23 AND NOT opre_es_correcta 
+INSERT INTO examen (exam_usua_id, exam_mate_id, exam_titulo, exam_descripcion, exam_fecha_inicio, exam_fecha_fin, exam_duracion_minutos, exam_intentos_permitidos)
+VALUES (2, 4, 'Parcial de evidencias BD2', 'Examen de demostración', now() - interval '1 hour', now() + interval '1 day', 30, 2) RETURNING exam_id AS ex 
+INSERT 0 1
+INSERT INTO examen (exam_usua_id, exam_mate_id, exam_titulo, exam_fecha_inicio, exam_fecha_fin, exam_duracion_minutos)
+VALUES (2, 4, 'Examen vacío de prueba', now(), now() + interval '1 day', 30) RETURNING exam_id AS ex_vacio 
+INSERT 0 1
+
+########## 4. TRIGGERS Y REGLAS DE NEGOCIO ##########
+--- 4.1 Trigger de examen_pregunta: orden y puntaje se completan solos (se insertan NULL)
+INSERT INTO examen_pregunta (expr_exam_id, expr_preg_id, expr_orden, expr_puntaje) VALUES (3, 21, NULL, NULL), (3, 22, NULL, NULL), (3, 23, NULL, NULL), (3, 24, NULL, NULL);
+INSERT 0 4
+SELECT ep.expr_orden AS orden, ep.expr_puntaje AS puntaje, p.preg_tipo AS tipo FROM examen_pregunta ep JOIN pregunta p ON p.preg_id = ep.expr_preg_id WHERE ep.expr_exam_id = 3 ORDER BY ep.expr_orden;
+ orden | puntaje |      tipo       
+-------+---------+-----------------
+     1 |       1 | opcion_unica
+     2 |       2 | opcion_multiple
+     3 |       1 | verdadero_falso
+     4 |       2 | abierta
+(4 rows)
+
+--- 4.2 Trigger de transición de estado y de publicación (reglas rechazadas)
+SELECT 'Publicar un examen SIN preguntas' AS caso, pg_temp.probar('UPDATE examen SET exam_estado = ''publicado'' WHERE exam_id = ' || 4) AS resultado
+UNION ALL
+SELECT 'Saltar de borrador a cerrado', pg_temp.probar('UPDATE examen SET exam_estado = ''cerrado'' WHERE exam_id = ' || 3)
+UNION ALL
+SELECT 'Asignar el examen a un docente (no estudiante)', pg_temp.probar('INSERT INTO asignacion_examen (asex_exam_id, asex_usua_id) VALUES (' || 3 || ', ' || 2 || ')');
+                      caso                      |                           resultado                            
+------------------------------------------------+----------------------------------------------------------------
+ Publicar un examen SIN preguntas               | RECHAZADO [P0001] El examen necesita al menos una pregunta.
+ Saltar de borrador a cerrado                   | RECHAZADO [P0001] No se puede pasar de 'borrador' a 'cerrado'.
+ Asignar el examen a un docente (no estudiante) | RECHAZADO [P0001] El usuario 2 no es un estudiante activo.
+(3 rows)
+
+--- 4.3 Trigger de asignación: asignar 2 estudiantes genera UNA fila de auditoría por sentencia
+INSERT INTO asignacion_examen (asex_exam_id, asex_usua_id) VALUES (3, 3), (3, 6);
+INSERT 0 2
+SELECT audi_accion AS accion, audi_entidad AS entidad, audi_detalle AS detalle FROM auditoria WHERE audi_accion = 'asignar' AND audi_entidad_id = '3' ORDER BY audi_id DESC LIMIT 1;
+ accion  | entidad |         detalle         
+---------+---------+-------------------------
+ asignar | Examen  | {"estudiantes": [3, 6]}
+(1 row)
+
+--- 4.4 Editar el examen: historial_cambio guarda cada campo modificado (valor anterior y nuevo)
+UPDATE examen SET exam_titulo = 'Parcial de evidencias BD2 (v2)', exam_duracion_minutos = 45 WHERE exam_id = 3;
+UPDATE 1
+SELECT hica_campo AS campo, hica_valor_anterior AS anterior, hica_valor_nuevo AS nuevo FROM historial_cambio WHERE hica_entidad_id = '3' AND hica_fecha >= '2026-12-10 21:52:41.381238+00' ORDER BY hica_id;
+      campo       |         anterior          |             nuevo              
+------------------+---------------------------+--------------------------------
+ titulo           | Parcial de evidencias BD2 | Parcial de evidencias BD2 (v2)
+ duracion_minutos | 30                        | 45
+(2 rows)
+
+--- 4.5 Publicar: valida reglas, registra historial_estado y notifica a los asignados
+UPDATE examen SET exam_estado = 'publicado' WHERE exam_id = 3;
+UPDATE 1
+SELECT hies_entidad AS entidad, hies_estado_anterior AS anterior, hies_estado_nuevo AS nuevo FROM historial_estado WHERE hies_entidad_id = '3' ORDER BY hies_id;
+ entidad | anterior |   nuevo   
+---------+----------+-----------
+ Examen  | borrador | publicado
+(1 row)
+
+SELECT u.usua_email AS destinatario, n.noti_tipo AS tipo, n.noti_titulo AS titulo FROM notificacion n JOIN usuario u ON u.usua_id = n.noti_usua_id WHERE n.noti_usua_id IN (3, 6) AND n.noti_fecha_creacion >= '2026-12-10 21:52:41.381238+00' ORDER BY n.noti_id;
+      destinatario       |       tipo       |      titulo       
+-------------------------+------------------+-------------------
+ estudiante@demo.com     | examen_publicado | Examen disponible
+ laura.martinez@demo.com | examen_publicado | Examen disponible
+(2 rows)
+
+SELECT 'Agregar una pregunta a un examen ya publicado' AS caso, pg_temp.probar('INSERT INTO examen_pregunta (expr_exam_id, expr_preg_id) VALUES (' || 3 || ', ' || 21 || ')') AS resultado;
+                     caso                      |                            resultado                             
+-----------------------------------------------+------------------------------------------------------------------
+ Agregar una pregunta a un examen ya publicado | RECHAZADO [P0001] Solo se puede modificar un examen en borrador.
+(1 row)
+
+
+########## 5. CONTROL DE TRANSACCIONES ##########
+SELECT set_config('app.usuario', 'estudiante@demo.com', false), set_config('app.usuario_id', '3', false), set_config('app.ip', '10.0.0.8', false);
+     set_config      | set_config | set_config 
+---------------------+------------+------------
+ estudiante@demo.com | 3          | 10.0.0.8
+(1 row)
+
+SELECT asex_id AS asex1 FROM asignacion_examen WHERE asex_exam_id = 3 AND asex_usua_id = 3 
+SELECT asex_id AS asex2 FROM asignacion_examen WHERE asex_exam_id = 3 AND asex_usua_id = 6 
+--- 5.1 ROLLBACK: se inicia un intento dentro de una transacción y se deshace
+SELECT count(*) AS intentos_antes FROM intento WHERE inte_asex_id = 3;
+ intentos_antes 
+----------------
+              0
+(1 row)
+
+BEGIN;
+BEGIN
+CALL sp_iniciar_intento(3, 3, NULL, NULL);
+ o_inte_id | o_creado 
+-----------+----------
+         1 | t
+(1 row)
+
+SELECT count(*) AS intentos_dentro_de_la_transaccion FROM intento WHERE inte_asex_id = 3;
+ intentos_dentro_de_la_transaccion 
+-----------------------------------
+                                 1
+(1 row)
+
+ROLLBACK;
+ROLLBACK
+SELECT count(*) AS intentos_despues_del_rollback FROM intento WHERE inte_asex_id = 3;
+ intentos_despues_del_rollback 
+-------------------------------
+                             0
+(1 row)
+
+--- 5.2 COMMIT: la misma operación, confirmada
+BEGIN;
+BEGIN
+CALL sp_iniciar_intento(3, 3, NULL, NULL) 
+COMMIT;
+COMMIT
+SELECT inte_id, inte_numero_intento AS numero, inte_estado AS estado, inte_fecha_limite - inte_fecha_inicio AS duracion_permitida FROM intento WHERE inte_asex_id = 3;
+ inte_id | numero |   estado    | duracion_permitida 
+---------+--------+-------------+--------------------
+       2 |      1 | en_progreso | 00:45:00
+(1 row)
+
+--- 5.3 Reanudar: iniciar de nuevo NO crea otro intento (o_creado = false)
+CALL sp_iniciar_intento(3, 3, NULL, NULL);
+ o_inte_id | o_creado 
+-----------+----------
+         2 | f
+(1 row)
+
+SELECT 'Segundo intento "en_progreso" a la fuerza (índice único parcial)' AS caso, pg_temp.probar('INSERT INTO intento (inte_asex_id, inte_numero_intento, inte_fecha_limite) VALUES (' || 3 || ', 2, now() + interval ''1 hour'')') AS resultado;
+                               caso                               |                                         resultado                                         
+------------------------------------------------------------------+-------------------------------------------------------------------------------------------
+ Segundo intento "en_progreso" a la fuerza (índice único parcial) | RECHAZADO [23505] duplicate key value violates unique constraint "uq_intento_en_progreso"
+(1 row)
+
+--- 5.4 Registrar respuestas (sp_registrar_respuesta)
+CALL sp_registrar_respuesta(2, 21, ARRAY[55]::bigint[], NULL, NULL);
+ o_estado 
+----------
+ guardada
+(1 row)
+
+CALL sp_registrar_respuesta(2, 22, ARRAY[58]::bigint[], NULL, NULL);
+ o_estado 
+----------
+ guardada
+(1 row)
+
+CALL sp_registrar_respuesta(2, 23, ARRAY[62]::bigint[], NULL, NULL);
+ o_estado 
+----------
+ guardada
+(1 row)
+
+CALL sp_registrar_respuesta(2, 24, ARRAY[]::bigint[], 'Un índice acelera las búsquedas evitando recorrer toda la tabla.', NULL);
+ o_estado 
+----------
+ guardada
+(1 row)
+
+SELECT 'Responder con una opción que no pertenece a la pregunta' AS caso, pg_temp.probar('CALL sp_registrar_respuesta(' || 2 || ', ' || 21 || ', ARRAY[' || 62 || ']::bigint[], NULL, NULL)') AS resultado;
+                          caso                           |                          resultado                          
+---------------------------------------------------------+-------------------------------------------------------------
+ Responder con una opción que no pertenece a la pregunta | RECHAZADO [P0001] Hay opciones que no son de esta pregunta.
+(1 row)
+
+--- 5.5 ROLLBACK dentro del procedimiento: cierre con estado inválido (ERROR esperado)
+CALL sp_finalizar_intento(2, 'inventado', NULL);
+ERROR:  Estado de cierre inválido: inventado
+CONTEXT:  PL/pgSQL function sp_finalizar_intento(bigint,character varying,bigint) line 25 at RAISE
+SELECT inte_estado AS estado_del_intento, (SELECT count(*) FROM resultado_examen WHERE reex_inte_id = 2) AS resultados_creados FROM intento WHERE inte_id = 2;
+ estado_del_intento | resultados_creados 
+--------------------+--------------------
+ en_progreso        |                  0
+(1 row)
+
+--- 5.6 COMMIT dentro del procedimiento: finalizar y calificar automáticamente
+CALL sp_finalizar_intento(2, 'finalizado', NULL) 
+SELECT reex_puntaje_total AS total, reex_puntaje_maximo AS maximo, reex_nota_final AS nota, reex_estado_revision AS revision FROM resultado_examen WHERE reex_id = 1;
+ total | maximo | nota | revision  
+-------+--------+------+-----------
+     3 |      6 |  2.5 | pendiente
+(1 row)
+
+SELECT p.preg_tipo AS tipo, r.rein_puntaje_obtenido AS puntaje, r.rein_es_correcta AS es_correcta FROM respuesta_intento r JOIN pregunta p ON p.preg_id = r.rein_preg_id WHERE r.rein_inte_id = 2 ORDER BY r.rein_id;
+      tipo       | puntaje | es_correcta 
+-----------------+---------+-------------
+ opcion_unica    |       1 | t
+ opcion_multiple |       1 | f
+ verdadero_falso |       1 | t
+ abierta         |  (null) | (null)
+(4 rows)
+
+--- 5.7 Idempotencia: finalizar otra vez devuelve el mismo resultado
+CALL sp_finalizar_intento(2, 'finalizado', NULL);
+ o_reex_id 
+-----------
+         1
+(1 row)
+
+SELECT 'Nota fuera de rango (7) en resultado_examen' AS caso, pg_temp.probar('UPDATE resultado_examen SET reex_nota_final = 7 WHERE reex_id = ' || 1) AS resultado;
+                    caso                     |                                                resultado                                                
+---------------------------------------------+---------------------------------------------------------------------------------------------------------
+ Nota fuera de rango (7) en resultado_examen | RECHAZADO [23514] new row for relation "resultado_examen" violates check constraint "ck_resultado_nota"
+(1 row)
+
+--- 5.8 El docente califica la pregunta abierta (primero un puntaje inválido: ROLLBACK; luego el válido: COMMIT)
+SELECT set_config('app.usuario', 'docente@demo.com', false), set_config('app.usuario_id', '2', false);
+    set_config    | set_config 
+------------------+------------
+ docente@demo.com | 2
+(1 row)
+
+SELECT rein_id AS rein4 FROM respuesta_intento WHERE rein_inte_id = 2 AND rein_preg_id = 24 
+CALL sp_calificar_abierta(1, 2, ('[{"respuesta": ' || 4 || ', "puntaje": 99}]')::jsonb, NULL);
+SELECT reex_estado_revision AS revision_tras_el_error, reex_nota_final AS nota FROM resultado_examen WHERE reex_id = 1;
+ERROR:  El puntaje de la respuesta 4 debe estar entre 0 y 2.
+CONTEXT:  PL/pgSQL function sp_calificar_abierta(bigint,bigint,jsonb,text) line 61 at RAISE
+ revision_tras_el_error | nota 
+------------------------+------
+ pendiente              |  2.5
+(1 row)
+
+CALL sp_calificar_abierta(1, 2, ('[{"respuesta": ' || 4 || ', "puntaje": 1.5}]')::jsonb, NULL);
+ o_estado_revision 
+-------------------
+ revisado
+(1 row)
+
+SELECT reex_puntaje_total AS total, reex_puntaje_maximo AS maximo, reex_nota_final AS nota, reex_estado_revision AS revision, fn_aprobado(reex_nota_final) AS aprobado FROM resultado_examen WHERE reex_id = 1;
+ total | maximo | nota | revision | aprobado 
+-------+--------+------+----------+----------
+   4.5 |      6 |  3.8 | revisado | t
+(1 row)
+
+SELECT n.noti_tipo AS tipo, n.noti_titulo AS titulo FROM notificacion n WHERE n.noti_usua_id = 3 AND n.noti_tipo = 'resultado_revisado' AND n.noti_fecha_creacion >= '2026-12-10 21:52:41.381238+00';
+        tipo        |        titulo        
+--------------------+----------------------
+ resultado_revisado | Resultado disponible
+(1 row)
+
+--- 5.9 Tareas programadas (pg_cron): intento vencido -> sp_expirar_intentos_vencidos
+SELECT set_config('app.usuario', 'laura.martinez@demo.com', false), set_config('app.usuario_id', '6', false);
+       set_config        | set_config 
+-------------------------+------------
+ laura.martinez@demo.com | 6
+(1 row)
+
+CALL sp_iniciar_intento(6, 4, NULL, NULL) 
+UPDATE intento SET inte_fecha_inicio = now() - interval '3 hours', inte_fecha_limite = now() - interval '2 hours' WHERE inte_id = 4;
+UPDATE 1
+SELECT fn_segundos_restantes(4) AS segundos_restantes, inte_estado AS estado_antes FROM intento WHERE inte_id = 4;
+ segundos_restantes | estado_antes 
+--------------------+--------------
+                  0 | en_progreso
+(1 row)
+
+CALL sp_expirar_intentos_vencidos(NULL);
+ o_cerrados 
+------------
+          1
+(1 row)
+
+SELECT i.inte_estado AS estado_despues, r.reex_nota_final AS nota, r.reex_estado_revision AS revision FROM intento i LEFT JOIN resultado_examen r ON r.reex_inte_id = i.inte_id WHERE i.inte_id = 4;
+ estado_despues | nota | revision 
+----------------+------+----------
+ expirado       |    0 | revisado
+(1 row)
+
+--- 5.10 Tareas programadas: examen vencido -> sp_cerrar_examenes_vencidos
+UPDATE examen SET exam_fecha_inicio = now() - interval '2 days', exam_fecha_fin = now() - interval '1 hour' WHERE exam_id = 3;
+UPDATE 1
+SELECT exam_estado AS estado_antes FROM examen WHERE exam_id = 3;
+ estado_antes 
+--------------
+ publicado
+(1 row)
+
+CALL sp_cerrar_examenes_vencidos(NULL);
+ o_cerrados 
+------------
+          1
+(1 row)
+
+SELECT exam_estado AS estado_despues FROM examen WHERE exam_id = 3;
+ estado_despues 
+----------------
+ cerrado
+(1 row)
+
+SELECT hies_estado_anterior AS anterior, hies_estado_nuevo AS nuevo FROM historial_estado WHERE hies_entidad_id = '3' ORDER BY hies_id;
+ anterior  |   nuevo   
+-----------+-----------
+ borrador  | publicado
+ publicado | cerrado
+(2 rows)
+
+
+########## 6. TABLAS DE AUDITORÍA ##########
+--- 6.1 Tabla auditoria (acciones de negocio registradas por triggers durante esta prueba)
+SELECT audi_accion AS accion, audi_entidad AS entidad, count(*) AS veces FROM auditoria WHERE audi_fecha >= '2026-12-10 21:52:41.381238+00' GROUP BY 1, 2 ORDER BY 2, 1;
+  accion   |     entidad     | veces 
+-----------+-----------------+-------
+ crear     | BancoPreguntas  |     1
+ asignar   | Examen          |     1
+ crear     | Examen          |     2
+ editar    | Examen          |     2
+ crear     | ExamenPregunta  |     4
+ crear     | Materia         |     1
+ crear     | Pregunta        |     4
+ calificar | Resultado       |     1
+ crear     | ResultadoExamen |     2
+ editar    | ResultadoExamen |     1
+(10 rows)
+
+--- 6.2 Tablas aud_* (copia fila a fila: I = insert, U = update, D = delete)
+SELECT t.tabla, a.operacion, count(*) AS filas FROM (
+  SELECT 'aud_examen' AS tabla, operacion, fecha_operacion FROM aud_examen UNION ALL
+  SELECT 'aud_asignacion_examen', operacion, fecha_operacion FROM aud_asignacion_examen UNION ALL
+  SELECT 'aud_intento', operacion, fecha_operacion FROM aud_intento UNION ALL
+  SELECT 'aud_respuesta_intento', operacion, fecha_operacion FROM aud_respuesta_intento UNION ALL
+  SELECT 'aud_resultado_examen', operacion, fecha_operacion FROM aud_resultado_examen) a
+JOIN (VALUES ('aud_examen'), ('aud_asignacion_examen'), ('aud_intento'), ('aud_respuesta_intento'), ('aud_resultado_examen')) t(tabla) ON t.tabla = a.tabla
+WHERE a.fecha_operacion >= '2026-12-10 21:52:41.381238+00' GROUP BY 1, 2 ORDER BY 1, 2;
+         tabla         | operacion | filas 
+-----------------------+-----------+-------
+ aud_asignacion_examen | I         |     2
+ aud_asignacion_examen | U         |     4
+ aud_examen            | I         |     2
+ aud_examen            | U         |     4
+ aud_intento           | I         |     2
+ aud_intento           | U         |     3
+ aud_respuesta_intento | I         |     8
+ aud_respuesta_intento | U         |     4
+ aud_resultado_examen  | I         |     2
+ aud_resultado_examen  | U         |     1
+(10 rows)
+
+--- 6.3 Historia de UN intento en aud_intento: quién y cuándo cambió su estado
+SELECT aud_id, operacion, usuario_operacion AS usuario, inte_estado AS estado FROM aud_intento WHERE inte_id = 2 ORDER BY aud_id;
+ aud_id | operacion |       usuario       |   estado    
+--------+-----------+---------------------+-------------
+      2 | I         | estudiante@demo.com | en_progreso
+      3 | U         | estudiante@demo.com | finalizado
+(2 rows)
+
+--- 6.4 Las contraseñas se enmascaran en la auditoría
+SELECT operacion, usua_email AS email, usua_password AS password_auditada FROM aud_usuario ORDER BY aud_id DESC LIMIT 3;
+ operacion |           email           | password_auditada 
+-----------+---------------------------+-------------------
+ I         | isabella.moreno@demo.com  | ***
+ I         | sebastian.vargas@demo.com | ***
+ I         | maria.diaz@demo.com       | ***
+(3 rows)
+
+--- 6.5 Las tablas aud_* son de solo inserción (UPDATE y DELETE se rechazan)
+SELECT 'UPDATE sobre aud_examen' AS caso, pg_temp.probar('UPDATE aud_examen SET operacion = ''D''') AS resultado
+UNION ALL SELECT 'DELETE sobre aud_examen', pg_temp.probar('DELETE FROM aud_examen');
+          caso           |                            resultado                             
+-------------------------+------------------------------------------------------------------
+ UPDATE sobre aud_examen | RECHAZADO [P0001] Las tablas de auditoría son de solo inserción.
+ DELETE sobre aud_examen | RECHAZADO [P0001] Las tablas de auditoría son de solo inserción.
+(2 rows)
+
+
+########## FIN DE LAS PRUEBAS ##########

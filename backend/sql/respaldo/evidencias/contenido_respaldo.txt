@@ -1,0 +1,417 @@
+;
+; Archive created at 2026-12-10 21:44:33 UTC
+;     dbname: examenes
+;     TOC Entries: 406
+;     Compression: gzip
+;     Dump Version: 1.15-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 16.15 (Debian 16.15-1.pgdg13+2)
+;     Dumped by pg_dump version: 16.15 (Debian 16.15-1.pgdg13+2)
+;
+;
+; Selected TOC Entries:
+;
+6; 2615 16389 SCHEMA - examenes_app postgres
+323; 1255 24582 FUNCTION examenes_app fn_actualizar_asignacion(bigint) postgres
+322; 1255 25319 FUNCTION examenes_app fn_app_ip() postgres
+320; 1255 25317 FUNCTION examenes_app fn_app_usuario() postgres
+321; 1255 25318 FUNCTION examenes_app fn_app_usuario_id() postgres
+317; 1255 24579 FUNCTION examenes_app fn_aprobado(double precision) postgres
+336; 1255 24583 FUNCTION examenes_app fn_calificar_intento(bigint) postgres
+338; 1255 24585 FUNCTION examenes_app fn_cerrar_intento(bigint, character varying) postgres
+315; 1255 24577 FUNCTION examenes_app fn_fraccion_puntaje(character varying, bigint[], bigint[]) postgres
+319; 1255 24581 FUNCTION examenes_app fn_intentos_usados(bigint) postgres
+316; 1255 24578 FUNCTION examenes_app fn_nota_final(double precision, double precision) postgres
+337; 1255 24584 FUNCTION examenes_app fn_recalcular_resultado(bigint, bigint) postgres
+318; 1255 24580 FUNCTION examenes_app fn_segundos_restantes(bigint) postgres
+342; 1255 24589 PROCEDURE examenes_app sp_calificar_abierta(bigint, bigint, jsonb, text) postgres
+344; 1255 24591 PROCEDURE examenes_app sp_cerrar_examenes_vencidos(integer) postgres
+343; 1255 24590 PROCEDURE examenes_app sp_expirar_intentos_vencidos(integer) postgres
+341; 1255 24588 PROCEDURE examenes_app sp_finalizar_intento(bigint, character varying, bigint) postgres
+339; 1255 24586 PROCEDURE examenes_app sp_iniciar_intento(bigint, bigint, bigint, boolean) postgres
+345; 1255 25320 PROCEDURE examenes_app sp_instalar_auditoria(text, text[], text[]) postgres
+340; 1255 24587 PROCEDURE examenes_app sp_registrar_respuesta(bigint, bigint, bigint[], text, text) postgres
+374; 1255 25405 FUNCTION examenes_app tg_asignacion_posterior() postgres
+373; 1255 25403 FUNCTION examenes_app tg_asignacion_validar() postgres
+346; 1255 25321 FUNCTION examenes_app tg_aud_archivo_adjunto() postgres
+347; 1255 25323 FUNCTION examenes_app tg_aud_asignacion_examen() postgres
+348; 1255 25325 FUNCTION examenes_app tg_aud_banco_pregunta() postgres
+349; 1255 25327 FUNCTION examenes_app tg_aud_evento_intento() postgres
+351; 1255 25329 FUNCTION examenes_app tg_aud_examen() postgres
+352; 1255 25331 FUNCTION examenes_app tg_aud_examen_pregunta() postgres
+366; 1255 25361 FUNCTION examenes_app tg_aud_inmutable() postgres
+353; 1255 25333 FUNCTION examenes_app tg_aud_intento() postgres
+354; 1255 25335 FUNCTION examenes_app tg_aud_materia() postgres
+355; 1255 25337 FUNCTION examenes_app tg_aud_notificacion() postgres
+356; 1255 25339 FUNCTION examenes_app tg_aud_opcion_respuesta() postgres
+324; 1255 25341 FUNCTION examenes_app tg_aud_permiso() postgres
+350; 1255 25343 FUNCTION examenes_app tg_aud_pregunta() postgres
+365; 1255 25359 FUNCTION examenes_app tg_aud_refresh_token() postgres
+357; 1255 25345 FUNCTION examenes_app tg_aud_respuesta_intento() postgres
+358; 1255 25347 FUNCTION examenes_app tg_aud_respuesta_opcion() postgres
+359; 1255 25349 FUNCTION examenes_app tg_aud_resultado_examen() postgres
+360; 1255 25351 FUNCTION examenes_app tg_aud_rol() postgres
+361; 1255 25353 FUNCTION examenes_app tg_aud_rol_permiso() postgres
+364; 1255 25357 FUNCTION examenes_app tg_aud_usuario() postgres
+362; 1255 25355 FUNCTION examenes_app tg_aud_usuario_rol() postgres
+379; 1255 25415 FUNCTION examenes_app tg_evento_reglas() postgres
+370; 1255 25397 FUNCTION examenes_app tg_examen_estado() postgres
+371; 1255 25399 FUNCTION examenes_app tg_examen_notificar_publicacion() postgres
+372; 1255 25401 FUNCTION examenes_app tg_examen_pregunta_reglas() postgres
+369; 1255 25393 FUNCTION examenes_app tg_historial_estado() postgres
+376; 1255 25409 FUNCTION examenes_app tg_intento_asignacion() postgres
+375; 1255 25407 FUNCTION examenes_app tg_intento_transicion() postgres
+367; 1255 25382 FUNCTION examenes_app tg_registro_cambios() postgres
+377; 1255 25411 FUNCTION examenes_app tg_respuesta_intento_reglas() postgres
+378; 1255 25413 FUNCTION examenes_app tg_respuesta_opcion_reglas() postgres
+363; 1255 25417 FUNCTION examenes_app tg_resultado_notificar() postgres
+368; 1255 25391 FUNCTION examenes_app tg_rol_permiso_auditoria() postgres
+241; 1259 16592 TABLE examenes_app archivo_adjunto postgres
+240; 1259 16591 SEQUENCE examenes_app archivo_adjunto_arad_id_seq postgres
+243; 1259 16618 TABLE examenes_app asignacion_examen postgres
+242; 1259 16617 SEQUENCE examenes_app asignacion_examen_asex_id_seq postgres
+262; 1259 16800 TABLE examenes_app aud_archivo_adjunto postgres
+263; 1259 16805 SEQUENCE examenes_app aud_archivo_adjunto_aud_id_seq postgres
+264; 1259 16817 TABLE examenes_app aud_asignacion_examen postgres
+265; 1259 16820 SEQUENCE examenes_app aud_asignacion_examen_aud_id_seq postgres
+266; 1259 16830 TABLE examenes_app aud_banco_pregunta postgres
+267; 1259 16833 SEQUENCE examenes_app aud_banco_pregunta_aud_id_seq postgres
+268; 1259 16847 TABLE examenes_app aud_evento_intento postgres
+269; 1259 16850 SEQUENCE examenes_app aud_evento_intento_aud_id_seq postgres
+270; 1259 16860 TABLE examenes_app aud_examen postgres
+271; 1259 16865 SEQUENCE examenes_app aud_examen_aud_id_seq postgres
+272; 1259 16877 TABLE examenes_app aud_examen_pregunta postgres
+273; 1259 16880 SEQUENCE examenes_app aud_examen_pregunta_aud_id_seq postgres
+274; 1259 16890 TABLE examenes_app aud_intento postgres
+275; 1259 16893 SEQUENCE examenes_app aud_intento_aud_id_seq postgres
+276; 1259 16903 TABLE examenes_app aud_materia postgres
+277; 1259 16906 SEQUENCE examenes_app aud_materia_aud_id_seq postgres
+278; 1259 16920 TABLE examenes_app aud_notificacion postgres
+279; 1259 16925 SEQUENCE examenes_app aud_notificacion_aud_id_seq postgres
+280; 1259 16937 TABLE examenes_app aud_opcion_respuesta postgres
+281; 1259 16942 SEQUENCE examenes_app aud_opcion_respuesta_aud_id_seq postgres
+282; 1259 16954 TABLE examenes_app aud_permiso postgres
+283; 1259 16957 SEQUENCE examenes_app aud_permiso_aud_id_seq postgres
+284; 1259 16967 TABLE examenes_app aud_pregunta postgres
+285; 1259 16972 SEQUENCE examenes_app aud_pregunta_aud_id_seq postgres
+286; 1259 16984 TABLE examenes_app aud_refresh_token postgres
+287; 1259 16987 SEQUENCE examenes_app aud_refresh_token_aud_id_seq postgres
+288; 1259 16997 TABLE examenes_app aud_respuesta_intento postgres
+289; 1259 17002 SEQUENCE examenes_app aud_respuesta_intento_aud_id_seq postgres
+290; 1259 17014 TABLE examenes_app aud_respuesta_opcion postgres
+291; 1259 17017 SEQUENCE examenes_app aud_respuesta_opcion_aud_id_seq postgres
+292; 1259 17027 TABLE examenes_app aud_resultado_examen postgres
+293; 1259 17030 SEQUENCE examenes_app aud_resultado_examen_aud_id_seq postgres
+294; 1259 17040 TABLE examenes_app aud_rol postgres
+295; 1259 17043 SEQUENCE examenes_app aud_rol_aud_id_seq postgres
+296; 1259 17053 TABLE examenes_app aud_rol_permiso postgres
+297; 1259 17056 SEQUENCE examenes_app aud_rol_permiso_aud_id_seq postgres
+298; 1259 17066 TABLE examenes_app aud_usuario postgres
+299; 1259 17071 SEQUENCE examenes_app aud_usuario_aud_id_seq postgres
+300; 1259 17083 TABLE examenes_app aud_usuario_rol postgres
+301; 1259 17086 SEQUENCE examenes_app aud_usuario_rol_aud_id_seq postgres
+257; 1259 16758 TABLE examenes_app auditoria postgres
+256; 1259 16757 SEQUENCE examenes_app auditoria_audi_id_seq postgres
+231; 1259 16490 TABLE examenes_app banco_pregunta postgres
+230; 1259 16489 SEQUENCE examenes_app banco_pregunta_bapr_id_seq postgres
+253; 1259 16726 TABLE examenes_app evento_intento postgres
+252; 1259 16725 SEQUENCE examenes_app evento_intento_evin_id_seq postgres
+237; 1259 16545 TABLE examenes_app examen postgres
+236; 1259 16544 SEQUENCE examenes_app examen_exam_id_seq postgres
+239; 1259 16572 TABLE examenes_app examen_pregunta postgres
+238; 1259 16571 SEQUENCE examenes_app examen_pregunta_expr_id_seq postgres
+259; 1259 16774 TABLE examenes_app historial_cambio postgres
+258; 1259 16773 SEQUENCE examenes_app historial_cambio_hica_id_seq postgres
+261; 1259 16788 TABLE examenes_app historial_estado postgres
+260; 1259 16787 SEQUENCE examenes_app historial_estado_hies_id_seq postgres
+245; 1259 16639 TABLE examenes_app intento postgres
+244; 1259 16638 SEQUENCE examenes_app intento_inte_id_seq postgres
+229; 1259 16480 TABLE examenes_app materia postgres
+228; 1259 16479 SEQUENCE examenes_app materia_mate_id_seq postgres
+255; 1259 16740 TABLE examenes_app notificacion postgres
+254; 1259 16739 SEQUENCE examenes_app notificacion_noti_id_seq postgres
+235; 1259 16530 TABLE examenes_app opcion_respuesta postgres
+234; 1259 16529 SEQUENCE examenes_app opcion_respuesta_opre_id_seq postgres
+219; 1259 16400 TABLE examenes_app permiso postgres
+218; 1259 16399 SEQUENCE examenes_app permiso_perm_id_seq postgres
+233; 1259 16510 TABLE examenes_app pregunta postgres
+232; 1259 16509 SEQUENCE examenes_app pregunta_preg_id_seq postgres
+227; 1259 16464 TABLE examenes_app refresh_token postgres
+226; 1259 16463 SEQUENCE examenes_app refresh_token_reto_id_seq postgres
+247; 1259 16660 TABLE examenes_app respuesta_intento postgres
+246; 1259 16659 SEQUENCE examenes_app respuesta_intento_rein_id_seq postgres
+249; 1259 16683 TABLE examenes_app respuesta_opcion postgres
+248; 1259 16682 SEQUENCE examenes_app respuesta_opcion_reop_id_seq postgres
+251; 1259 16701 TABLE examenes_app resultado_examen postgres
+250; 1259 16700 SEQUENCE examenes_app resultado_examen_reex_id_seq postgres
+217; 1259 16391 TABLE examenes_app rol postgres
+221; 1259 16409 TABLE examenes_app rol_permiso postgres
+220; 1259 16408 SEQUENCE examenes_app rol_permiso_rope_id_seq postgres
+216; 1259 16390 SEQUENCE examenes_app rol_rol_id_seq postgres
+223; 1259 16427 TABLE examenes_app usuario postgres
+225; 1259 16446 TABLE examenes_app usuario_rol postgres
+224; 1259 16445 SEQUENCE examenes_app usuario_rol_usro_id_seq postgres
+222; 1259 16426 SEQUENCE examenes_app usuario_usua_id_seq postgres
+4090; 0 16592 TABLE DATA examenes_app archivo_adjunto postgres
+4092; 0 16618 TABLE DATA examenes_app asignacion_examen postgres
+4111; 0 16800 TABLE DATA examenes_app aud_archivo_adjunto postgres
+4113; 0 16817 TABLE DATA examenes_app aud_asignacion_examen postgres
+4115; 0 16830 TABLE DATA examenes_app aud_banco_pregunta postgres
+4117; 0 16847 TABLE DATA examenes_app aud_evento_intento postgres
+4119; 0 16860 TABLE DATA examenes_app aud_examen postgres
+4121; 0 16877 TABLE DATA examenes_app aud_examen_pregunta postgres
+4123; 0 16890 TABLE DATA examenes_app aud_intento postgres
+4125; 0 16903 TABLE DATA examenes_app aud_materia postgres
+4127; 0 16920 TABLE DATA examenes_app aud_notificacion postgres
+4129; 0 16937 TABLE DATA examenes_app aud_opcion_respuesta postgres
+4131; 0 16954 TABLE DATA examenes_app aud_permiso postgres
+4133; 0 16967 TABLE DATA examenes_app aud_pregunta postgres
+4135; 0 16984 TABLE DATA examenes_app aud_refresh_token postgres
+4137; 0 16997 TABLE DATA examenes_app aud_respuesta_intento postgres
+4139; 0 17014 TABLE DATA examenes_app aud_respuesta_opcion postgres
+4141; 0 17027 TABLE DATA examenes_app aud_resultado_examen postgres
+4143; 0 17040 TABLE DATA examenes_app aud_rol postgres
+4145; 0 17053 TABLE DATA examenes_app aud_rol_permiso postgres
+4147; 0 17066 TABLE DATA examenes_app aud_usuario postgres
+4149; 0 17083 TABLE DATA examenes_app aud_usuario_rol postgres
+4106; 0 16758 TABLE DATA examenes_app auditoria postgres
+4080; 0 16490 TABLE DATA examenes_app banco_pregunta postgres
+4102; 0 16726 TABLE DATA examenes_app evento_intento postgres
+4086; 0 16545 TABLE DATA examenes_app examen postgres
+4088; 0 16572 TABLE DATA examenes_app examen_pregunta postgres
+4108; 0 16774 TABLE DATA examenes_app historial_cambio postgres
+4110; 0 16788 TABLE DATA examenes_app historial_estado postgres
+4094; 0 16639 TABLE DATA examenes_app intento postgres
+4078; 0 16480 TABLE DATA examenes_app materia postgres
+4104; 0 16740 TABLE DATA examenes_app notificacion postgres
+4084; 0 16530 TABLE DATA examenes_app opcion_respuesta postgres
+4068; 0 16400 TABLE DATA examenes_app permiso postgres
+4082; 0 16510 TABLE DATA examenes_app pregunta postgres
+4076; 0 16464 TABLE DATA examenes_app refresh_token postgres
+4096; 0 16660 TABLE DATA examenes_app respuesta_intento postgres
+4098; 0 16683 TABLE DATA examenes_app respuesta_opcion postgres
+4100; 0 16701 TABLE DATA examenes_app resultado_examen postgres
+4066; 0 16391 TABLE DATA examenes_app rol postgres
+4070; 0 16409 TABLE DATA examenes_app rol_permiso postgres
+4072; 0 16427 TABLE DATA examenes_app usuario postgres
+4074; 0 16446 TABLE DATA examenes_app usuario_rol postgres
+4157; 0 0 SEQUENCE SET examenes_app archivo_adjunto_arad_id_seq postgres
+4158; 0 0 SEQUENCE SET examenes_app asignacion_examen_asex_id_seq postgres
+4159; 0 0 SEQUENCE SET examenes_app aud_archivo_adjunto_aud_id_seq postgres
+4160; 0 0 SEQUENCE SET examenes_app aud_asignacion_examen_aud_id_seq postgres
+4161; 0 0 SEQUENCE SET examenes_app aud_banco_pregunta_aud_id_seq postgres
+4162; 0 0 SEQUENCE SET examenes_app aud_evento_intento_aud_id_seq postgres
+4163; 0 0 SEQUENCE SET examenes_app aud_examen_aud_id_seq postgres
+4164; 0 0 SEQUENCE SET examenes_app aud_examen_pregunta_aud_id_seq postgres
+4165; 0 0 SEQUENCE SET examenes_app aud_intento_aud_id_seq postgres
+4166; 0 0 SEQUENCE SET examenes_app aud_materia_aud_id_seq postgres
+4167; 0 0 SEQUENCE SET examenes_app aud_notificacion_aud_id_seq postgres
+4168; 0 0 SEQUENCE SET examenes_app aud_opcion_respuesta_aud_id_seq postgres
+4169; 0 0 SEQUENCE SET examenes_app aud_permiso_aud_id_seq postgres
+4170; 0 0 SEQUENCE SET examenes_app aud_pregunta_aud_id_seq postgres
+4171; 0 0 SEQUENCE SET examenes_app aud_refresh_token_aud_id_seq postgres
+4172; 0 0 SEQUENCE SET examenes_app aud_respuesta_intento_aud_id_seq postgres
+4173; 0 0 SEQUENCE SET examenes_app aud_respuesta_opcion_aud_id_seq postgres
+4174; 0 0 SEQUENCE SET examenes_app aud_resultado_examen_aud_id_seq postgres
+4175; 0 0 SEQUENCE SET examenes_app aud_rol_aud_id_seq postgres
+4176; 0 0 SEQUENCE SET examenes_app aud_rol_permiso_aud_id_seq postgres
+4177; 0 0 SEQUENCE SET examenes_app aud_usuario_aud_id_seq postgres
+4178; 0 0 SEQUENCE SET examenes_app aud_usuario_rol_aud_id_seq postgres
+4179; 0 0 SEQUENCE SET examenes_app auditoria_audi_id_seq postgres
+4180; 0 0 SEQUENCE SET examenes_app banco_pregunta_bapr_id_seq postgres
+4181; 0 0 SEQUENCE SET examenes_app evento_intento_evin_id_seq postgres
+4182; 0 0 SEQUENCE SET examenes_app examen_exam_id_seq postgres
+4183; 0 0 SEQUENCE SET examenes_app examen_pregunta_expr_id_seq postgres
+4184; 0 0 SEQUENCE SET examenes_app historial_cambio_hica_id_seq postgres
+4185; 0 0 SEQUENCE SET examenes_app historial_estado_hies_id_seq postgres
+4186; 0 0 SEQUENCE SET examenes_app intento_inte_id_seq postgres
+4187; 0 0 SEQUENCE SET examenes_app materia_mate_id_seq postgres
+4188; 0 0 SEQUENCE SET examenes_app notificacion_noti_id_seq postgres
+4189; 0 0 SEQUENCE SET examenes_app opcion_respuesta_opre_id_seq postgres
+4190; 0 0 SEQUENCE SET examenes_app permiso_perm_id_seq postgres
+4191; 0 0 SEQUENCE SET examenes_app pregunta_preg_id_seq postgres
+4192; 0 0 SEQUENCE SET examenes_app refresh_token_reto_id_seq postgres
+4193; 0 0 SEQUENCE SET examenes_app respuesta_intento_rein_id_seq postgres
+4194; 0 0 SEQUENCE SET examenes_app respuesta_opcion_reop_id_seq postgres
+4195; 0 0 SEQUENCE SET examenes_app resultado_examen_reex_id_seq postgres
+4196; 0 0 SEQUENCE SET examenes_app rol_permiso_rope_id_seq postgres
+4197; 0 0 SEQUENCE SET examenes_app rol_rol_id_seq postgres
+4198; 0 0 SEQUENCE SET examenes_app usuario_rol_usro_id_seq postgres
+4199; 0 0 SEQUENCE SET examenes_app usuario_usua_id_seq postgres
+3743; 2606 16601 CONSTRAINT examenes_app archivo_adjunto archivo_adjunto_pkey postgres
+3748; 2606 16625 CONSTRAINT examenes_app asignacion_examen asignacion_examen_pkey postgres
+3788; 2606 16809 CONSTRAINT examenes_app aud_archivo_adjunto aud_archivo_adjunto_pkey postgres
+3790; 2606 16824 CONSTRAINT examenes_app aud_asignacion_examen aud_asignacion_examen_pkey postgres
+3792; 2606 16837 CONSTRAINT examenes_app aud_banco_pregunta aud_banco_pregunta_pkey postgres
+3794; 2606 16854 CONSTRAINT examenes_app aud_evento_intento aud_evento_intento_pkey postgres
+3796; 2606 16869 CONSTRAINT examenes_app aud_examen aud_examen_pkey postgres
+3798; 2606 16884 CONSTRAINT examenes_app aud_examen_pregunta aud_examen_pregunta_pkey postgres
+3800; 2606 16897 CONSTRAINT examenes_app aud_intento aud_intento_pkey postgres
+3802; 2606 16910 CONSTRAINT examenes_app aud_materia aud_materia_pkey postgres
+3804; 2606 16929 CONSTRAINT examenes_app aud_notificacion aud_notificacion_pkey postgres
+3806; 2606 16946 CONSTRAINT examenes_app aud_opcion_respuesta aud_opcion_respuesta_pkey postgres
+3808; 2606 16961 CONSTRAINT examenes_app aud_permiso aud_permiso_pkey postgres
+3810; 2606 16976 CONSTRAINT examenes_app aud_pregunta aud_pregunta_pkey postgres
+3812; 2606 16991 CONSTRAINT examenes_app aud_refresh_token aud_refresh_token_pkey postgres
+3814; 2606 17006 CONSTRAINT examenes_app aud_respuesta_intento aud_respuesta_intento_pkey postgres
+3816; 2606 17021 CONSTRAINT examenes_app aud_respuesta_opcion aud_respuesta_opcion_pkey postgres
+3818; 2606 17034 CONSTRAINT examenes_app aud_resultado_examen aud_resultado_examen_pkey postgres
+3822; 2606 17060 CONSTRAINT examenes_app aud_rol_permiso aud_rol_permiso_pkey postgres
+3820; 2606 17047 CONSTRAINT examenes_app aud_rol aud_rol_pkey postgres
+3824; 2606 17075 CONSTRAINT examenes_app aud_usuario aud_usuario_pkey postgres
+3826; 2606 17090 CONSTRAINT examenes_app aud_usuario_rol aud_usuario_rol_pkey postgres
+3780; 2606 16767 CONSTRAINT examenes_app auditoria auditoria_pkey postgres
+3724; 2606 16498 CONSTRAINT examenes_app banco_pregunta banco_pregunta_pkey postgres
+3774; 2606 16733 CONSTRAINT examenes_app evento_intento evento_intento_pkey postgres
+3734; 2606 16560 CONSTRAINT examenes_app examen examen_pkey postgres
+3738; 2606 16578 CONSTRAINT examenes_app examen_pregunta examen_pregunta_pkey postgres
+3784; 2606 16781 CONSTRAINT examenes_app historial_cambio historial_cambio_pkey postgres
+3786; 2606 16794 CONSTRAINT examenes_app historial_estado historial_estado_pkey postgres
+3753; 2606 16650 CONSTRAINT examenes_app intento intento_pkey postgres
+3720; 2606 16488 CONSTRAINT examenes_app materia materia_mate_nombre_key postgres
+3722; 2606 16486 CONSTRAINT examenes_app materia materia_pkey postgres
+3778; 2606 16751 CONSTRAINT examenes_app notificacion notificacion_pkey postgres
+3732; 2606 16538 CONSTRAINT examenes_app opcion_respuesta opcion_respuesta_pkey postgres
+3696; 2606 16407 CONSTRAINT examenes_app permiso permiso_perm_nombre_key postgres
+3698; 2606 16405 CONSTRAINT examenes_app permiso permiso_pkey postgres
+3729; 2606 16523 CONSTRAINT examenes_app pregunta pregunta_pkey postgres
+3716; 2606 16471 CONSTRAINT examenes_app refresh_token refresh_token_pkey postgres
+3718; 2606 16473 CONSTRAINT examenes_app refresh_token refresh_token_reto_token_hash_key postgres
+3759; 2606 16669 CONSTRAINT examenes_app respuesta_intento respuesta_intento_pkey postgres
+3764; 2606 16687 CONSTRAINT examenes_app respuesta_opcion respuesta_opcion_pkey postgres
+3770; 2606 16712 CONSTRAINT examenes_app resultado_examen resultado_examen_pkey postgres
+3772; 2606 16714 CONSTRAINT examenes_app resultado_examen resultado_examen_reex_inte_id_key postgres
+3701; 2606 16413 CONSTRAINT examenes_app rol_permiso rol_permiso_pkey postgres
+3692; 2606 16396 CONSTRAINT examenes_app rol rol_pkey postgres
+3694; 2606 16398 CONSTRAINT examenes_app rol rol_rol_nombre_key postgres
+3751; 2606 16627 CONSTRAINT examenes_app asignacion_examen uq_asignacion_examen_estudiante postgres
+3741; 2606 16580 CONSTRAINT examenes_app examen_pregunta uq_examen_pregunta postgres
+3755; 2606 16652 CONSTRAINT examenes_app intento uq_intento_asignacion_numero postgres
+3761; 2606 16671 CONSTRAINT examenes_app respuesta_intento uq_respuesta_intento_pregunta postgres
+3766; 2606 16689 CONSTRAINT examenes_app respuesta_opcion uq_respuesta_opcion postgres
+3703; 2606 16415 CONSTRAINT examenes_app rol_permiso uq_rol_permiso postgres
+3711; 2606 16452 CONSTRAINT examenes_app usuario_rol uq_usuario_rol postgres
+3706; 2606 16437 CONSTRAINT examenes_app usuario usuario_pkey postgres
+3713; 2606 16450 CONSTRAINT examenes_app usuario_rol usuario_rol_pkey postgres
+3708; 2606 16439 CONSTRAINT examenes_app usuario usuario_usua_email_key postgres
+3744; 1259 82300 INDEX examenes_app idx_arad_exam postgres
+3745; 1259 82299 INDEX examenes_app idx_arad_preg postgres
+3746; 1259 82301 INDEX examenes_app idx_arad_subido postgres
+3749; 1259 82284 INDEX examenes_app idx_asex_usua postgres
+3781; 1259 82288 INDEX examenes_app idx_audi_entidad_fecha postgres
+3782; 1259 82289 INDEX examenes_app idx_audi_usua_fecha postgres
+3725; 1259 82295 INDEX examenes_app idx_bapr_mate postgres
+3726; 1259 82296 INDEX examenes_app idx_bapr_usua postgres
+3775; 1259 82292 INDEX examenes_app idx_evin_inte postgres
+3735; 1259 82297 INDEX examenes_app idx_exam_mate postgres
+3736; 1259 82290 INDEX examenes_app idx_exam_usua postgres
+3739; 1259 82298 INDEX examenes_app idx_expr_preg postgres
+3776; 1259 82285 INDEX examenes_app idx_noti_usua_fecha postgres
+3730; 1259 82293 INDEX examenes_app idx_opre_preg postgres
+3727; 1259 82294 INDEX examenes_app idx_preg_bapr postgres
+3767; 1259 82291 INDEX examenes_app idx_reex_pendientes postgres
+3768; 1259 82306 INDEX examenes_app idx_reex_revisor postgres
+3757; 1259 82286 INDEX examenes_app idx_rein_preg postgres
+3762; 1259 82287 INDEX examenes_app idx_reop_opre postgres
+3714; 1259 82302 INDEX examenes_app idx_reto_usua postgres
+3699; 1259 82305 INDEX examenes_app idx_rope_perm postgres
+3709; 1259 82304 INDEX examenes_app idx_usro_rol postgres
+3704; 1259 82303 INDEX examenes_app idx_usua_rol postgres
+3756; 1259 16658 INDEX examenes_app uq_intento_en_progreso postgres
+3883; 2620 25406 TRIGGER examenes_app asignacion_examen trg_asignacion_posterior postgres
+3884; 2620 25404 TRIGGER examenes_app asignacion_examen trg_asignacion_validar postgres
+3902; 2620 25362 TRIGGER examenes_app aud_archivo_adjunto trg_aud_inmutable postgres
+3903; 2620 25363 TRIGGER examenes_app aud_asignacion_examen trg_aud_inmutable postgres
+3904; 2620 25364 TRIGGER examenes_app aud_banco_pregunta trg_aud_inmutable postgres
+3905; 2620 25365 TRIGGER examenes_app aud_evento_intento trg_aud_inmutable postgres
+3906; 2620 25366 TRIGGER examenes_app aud_examen trg_aud_inmutable postgres
+3907; 2620 25367 TRIGGER examenes_app aud_examen_pregunta trg_aud_inmutable postgres
+3908; 2620 25368 TRIGGER examenes_app aud_intento trg_aud_inmutable postgres
+3909; 2620 25369 TRIGGER examenes_app aud_materia trg_aud_inmutable postgres
+3910; 2620 25370 TRIGGER examenes_app aud_notificacion trg_aud_inmutable postgres
+3911; 2620 25371 TRIGGER examenes_app aud_opcion_respuesta trg_aud_inmutable postgres
+3912; 2620 25372 TRIGGER examenes_app aud_permiso trg_aud_inmutable postgres
+3913; 2620 25373 TRIGGER examenes_app aud_pregunta trg_aud_inmutable postgres
+3914; 2620 25374 TRIGGER examenes_app aud_refresh_token trg_aud_inmutable postgres
+3915; 2620 25375 TRIGGER examenes_app aud_respuesta_intento trg_aud_inmutable postgres
+3916; 2620 25376 TRIGGER examenes_app aud_respuesta_opcion trg_aud_inmutable postgres
+3917; 2620 25377 TRIGGER examenes_app aud_resultado_examen trg_aud_inmutable postgres
+3918; 2620 25378 TRIGGER examenes_app aud_rol trg_aud_inmutable postgres
+3919; 2620 25379 TRIGGER examenes_app aud_rol_permiso trg_aud_inmutable postgres
+3920; 2620 25380 TRIGGER examenes_app aud_usuario trg_aud_inmutable postgres
+3921; 2620 25381 TRIGGER examenes_app aud_usuario_rol trg_aud_inmutable postgres
+3882; 2620 25322 TRIGGER examenes_app archivo_adjunto trg_auditoria postgres
+3885; 2620 25324 TRIGGER examenes_app asignacion_examen trg_auditoria postgres
+3869; 2620 25326 TRIGGER examenes_app banco_pregunta trg_auditoria postgres
+3899; 2620 25328 TRIGGER examenes_app evento_intento trg_auditoria postgres
+3874; 2620 25330 TRIGGER examenes_app examen trg_auditoria postgres
+3879; 2620 25332 TRIGGER examenes_app examen_pregunta trg_auditoria postgres
+3886; 2620 25334 TRIGGER examenes_app intento trg_auditoria postgres
+3867; 2620 25336 TRIGGER examenes_app materia trg_auditoria postgres
+3901; 2620 25338 TRIGGER examenes_app notificacion trg_auditoria postgres
+3873; 2620 25340 TRIGGER examenes_app opcion_respuesta trg_auditoria postgres
+3860; 2620 25342 TRIGGER examenes_app permiso trg_auditoria postgres
+3871; 2620 25344 TRIGGER examenes_app pregunta trg_auditoria postgres
+3866; 2620 25360 TRIGGER examenes_app refresh_token trg_auditoria postgres
+3890; 2620 25346 TRIGGER examenes_app respuesta_intento trg_auditoria postgres
+3892; 2620 25348 TRIGGER examenes_app respuesta_opcion trg_auditoria postgres
+3894; 2620 25350 TRIGGER examenes_app resultado_examen trg_auditoria postgres
+3858; 2620 25352 TRIGGER examenes_app rol trg_auditoria postgres
+3861; 2620 25354 TRIGGER examenes_app rol_permiso trg_auditoria postgres
+3863; 2620 25358 TRIGGER examenes_app usuario trg_auditoria postgres
+3865; 2620 25356 TRIGGER examenes_app usuario_rol trg_auditoria postgres
+3900; 2620 25416 TRIGGER examenes_app evento_intento trg_evento_reglas postgres
+3875; 2620 25398 TRIGGER examenes_app examen trg_examen_estado postgres
+3876; 2620 25400 TRIGGER examenes_app examen trg_examen_notificar postgres
+3880; 2620 25402 TRIGGER examenes_app examen_pregunta trg_examen_pregunta_reglas postgres
+3877; 2620 25394 TRIGGER examenes_app examen trg_historial_estado postgres
+3887; 2620 25395 TRIGGER examenes_app intento trg_historial_estado postgres
+3895; 2620 25396 TRIGGER examenes_app resultado_examen trg_historial_estado postgres
+3888; 2620 25410 TRIGGER examenes_app intento trg_intento_asignacion postgres
+3889; 2620 25408 TRIGGER examenes_app intento trg_intento_transicion postgres
+3870; 2620 25386 TRIGGER examenes_app banco_pregunta trg_registro_cambios postgres
+3878; 2620 25388 TRIGGER examenes_app examen trg_registro_cambios postgres
+3881; 2620 25389 TRIGGER examenes_app examen_pregunta trg_registro_cambios postgres
+3868; 2620 25385 TRIGGER examenes_app materia trg_registro_cambios postgres
+3872; 2620 25387 TRIGGER examenes_app pregunta trg_registro_cambios postgres
+3896; 2620 25390 TRIGGER examenes_app resultado_examen trg_registro_cambios postgres
+3859; 2620 25384 TRIGGER examenes_app rol trg_registro_cambios postgres
+3864; 2620 25383 TRIGGER examenes_app usuario trg_registro_cambios postgres
+3891; 2620 25412 TRIGGER examenes_app respuesta_intento trg_respuesta_intento_reglas postgres
+3893; 2620 25414 TRIGGER examenes_app respuesta_opcion trg_respuesta_opcion_reglas postgres
+3897; 2620 25418 TRIGGER examenes_app resultado_examen trg_resultado_notificar_ins postgres
+3898; 2620 25419 TRIGGER examenes_app resultado_examen trg_resultado_notificar_upd postgres
+3862; 2620 25392 TRIGGER examenes_app rol_permiso trg_rol_permiso_auditoria postgres
+3841; 2606 16607 FK CONSTRAINT examenes_app archivo_adjunto archivo_adjunto_arad_exam_id_fkey postgres
+3842; 2606 16602 FK CONSTRAINT examenes_app archivo_adjunto archivo_adjunto_arad_preg_id_fkey postgres
+3843; 2606 16612 FK CONSTRAINT examenes_app archivo_adjunto archivo_adjunto_arad_subido_por_id_fkey postgres
+3844; 2606 16628 FK CONSTRAINT examenes_app asignacion_examen asignacion_examen_asex_exam_id_fkey postgres
+3845; 2606 16633 FK CONSTRAINT examenes_app asignacion_examen asignacion_examen_asex_usua_id_fkey postgres
+3855; 2606 16768 FK CONSTRAINT examenes_app auditoria auditoria_audi_usua_id_fkey postgres
+3833; 2606 16499 FK CONSTRAINT examenes_app banco_pregunta banco_pregunta_bapr_mate_id_fkey postgres
+3834; 2606 16504 FK CONSTRAINT examenes_app banco_pregunta banco_pregunta_bapr_usua_id_fkey postgres
+3853; 2606 16734 FK CONSTRAINT examenes_app evento_intento evento_intento_evin_inte_id_fkey postgres
+3837; 2606 16566 FK CONSTRAINT examenes_app examen examen_exam_mate_id_fkey postgres
+3838; 2606 16561 FK CONSTRAINT examenes_app examen examen_exam_usua_id_fkey postgres
+3839; 2606 16581 FK CONSTRAINT examenes_app examen_pregunta examen_pregunta_expr_exam_id_fkey postgres
+3840; 2606 16586 FK CONSTRAINT examenes_app examen_pregunta examen_pregunta_expr_preg_id_fkey postgres
+3856; 2606 16782 FK CONSTRAINT examenes_app historial_cambio historial_cambio_hica_usua_id_fkey postgres
+3857; 2606 16795 FK CONSTRAINT examenes_app historial_estado historial_estado_hies_usua_id_fkey postgres
+3846; 2606 16653 FK CONSTRAINT examenes_app intento intento_inte_asex_id_fkey postgres
+3854; 2606 16752 FK CONSTRAINT examenes_app notificacion notificacion_noti_usua_id_fkey postgres
+3836; 2606 16539 FK CONSTRAINT examenes_app opcion_respuesta opcion_respuesta_opre_preg_id_fkey postgres
+3835; 2606 16524 FK CONSTRAINT examenes_app pregunta pregunta_preg_bapr_id_fkey postgres
+3832; 2606 16474 FK CONSTRAINT examenes_app refresh_token refresh_token_reto_usua_id_fkey postgres
+3847; 2606 16672 FK CONSTRAINT examenes_app respuesta_intento respuesta_intento_rein_inte_id_fkey postgres
+3848; 2606 16677 FK CONSTRAINT examenes_app respuesta_intento respuesta_intento_rein_preg_id_fkey postgres
+3849; 2606 16695 FK CONSTRAINT examenes_app respuesta_opcion respuesta_opcion_reop_opre_id_fkey postgres
+3850; 2606 16690 FK CONSTRAINT examenes_app respuesta_opcion respuesta_opcion_reop_rein_id_fkey postgres
+3851; 2606 16715 FK CONSTRAINT examenes_app resultado_examen resultado_examen_reex_inte_id_fkey postgres
+3852; 2606 16720 FK CONSTRAINT examenes_app resultado_examen resultado_examen_reex_revisado_por_id_fkey postgres
+3827; 2606 16421 FK CONSTRAINT examenes_app rol_permiso rol_permiso_rope_perm_id_fkey postgres
+3828; 2606 16416 FK CONSTRAINT examenes_app rol_permiso rol_permiso_rope_rol_id_fkey postgres
+3830; 2606 16458 FK CONSTRAINT examenes_app usuario_rol usuario_rol_usro_rol_id_fkey postgres
+3831; 2606 16453 FK CONSTRAINT examenes_app usuario_rol usuario_rol_usro_usua_id_fkey postgres
+3829; 2606 16440 FK CONSTRAINT examenes_app usuario usuario_usua_rol_id_fkey postgres
